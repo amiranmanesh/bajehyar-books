@@ -16,6 +16,17 @@ EXPECT = {
     "moadian-tashil-1402": (1, 10, ()),
     "speculation-tax-1404": (1, 28, ()),
     "budget-requirements-1404": (1, 6, ()),
+    "central-bank-1402": (1, 67, ()),
+    "usury-free-banking-1362": (1, 27, ()),
+    "securities-market-1384": (1, 60, ()),
+    "aml-cft-bylaw": (1, 164, tuple(range(117, 135))),  # 117-134 deleted by decree of 1404/8/14
+    "tfs-bylaw": (1, 30, ()),
+    "ecommerce-1382": (1, 81, ()),
+    "esignature-bylaw-1386": (1, 20, ()),
+    "commercial-code-1311": (1, 600, ()),
+    "commercial-companies-1347": (1, 300, ()),
+    "labour-1369": (1, 203, ()),
+    "constitution": (1, 177, ()),
 }
 
 CATEGORIES = {"banking", "finance", "tax", "duties", "fintech", "commerce", "civil", "labor", "constitution",

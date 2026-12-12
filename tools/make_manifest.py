@@ -9,11 +9,22 @@ UPDATED = "1405-09-22"
 # (id, category, version) in display order
 CATALOG = [
     ("cheque-law", "banking", 1),
+    ("central-bank-1402", "banking", 1),
+    ("usury-free-banking-1362", "banking", 1),
     ("vat-1400", "tax", 1),
     ("moadian-1398", "tax", 1),
     ("moadian-tashil-1402", "tax", 1),
     ("speculation-tax-1404", "tax", 1),
     ("budget-requirements-1404", "finance", 1),
+    ("securities-market-1384", "finance", 1),
+    ("aml-cft-bylaw", "finance", 1),
+    ("tfs-bylaw", "finance", 1),
+    ("ecommerce-1382", "fintech", 1),
+    ("esignature-bylaw-1386", "fintech", 1),
+    ("commercial-code-1311", "commerce", 1),
+    ("commercial-companies-1347", "commerce", 1),
+    ("labour-1369", "labor", 1),
+    ("constitution", "constitution", 1),
 ]
 
 books = []

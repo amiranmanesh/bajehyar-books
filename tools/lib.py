@@ -63,19 +63,27 @@ MARKER = re.compile(
 )
 
 
+HEADING = re.compile(r"^(کتاب|قسمت|باب|بخش|فصل|مبحث|گفتار|فقره)(?=[\s:(ـ–-]|\u200c|$)")
+
+
 def paragraphs(lines, wrapped=False):
-    """Normalised paragraphs. With wrapped=True the source hard-wraps lines; a new paragraph is a marker line,
-    or a line the source prefixes with ZWNJ that follows a finished sentence."""
+    """Normalised paragraphs. For sources that hard-wrap lines:
+    wrapped=True: a new paragraph is a marker line, or a ZWNJ-prefixed line following a finished sentence.
+    wrapped="hard": a new paragraph is a marker line, or any line following a finished sentence."""
     out = []
     for raw in lines:
         flagged = raw.lstrip(" \t\xa0").startswith(ZWNJ)
         line = norm(raw)
         if not line:
             continue
-        if wrapped and out and not MARKER.match(line) and not (flagged and out[-1][-1] in ".:؛"):
-            out[-1] = out[-1] + " " + line
-        else:
-            out.append(line)
+        if wrapped and out:
+            finished = out[-1][-1] in ".:؛"
+            marker = MARKER.match(line) and (finished or not HEADING.match(line) or HEADING.match(out[-1]))
+            new = marker or (finished and (flagged or wrapped == "hard"))
+            if not new:
+                out[-1] = out[-1] + " " + line
+                continue
+        out.append(line)
     return out
 
 
