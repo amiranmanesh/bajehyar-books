@@ -9,6 +9,11 @@ UPDATED = "1405-09-22"
 # (id, category, version) in display order
 CATALOG = [
     ("cheque-law", "banking", 1),
+    ("vat-1400", "tax", 1),
+    ("moadian-1398", "tax", 1),
+    ("moadian-tashil-1402", "tax", 1),
+    ("speculation-tax-1404", "tax", 1),
+    ("budget-requirements-1404", "finance", 1),
 ]
 
 books = []
