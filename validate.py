@@ -27,6 +27,7 @@ EXPECT = {
     "commercial-companies-1347": (1, 300, ()),
     "labour-1369": (1, 203, ()),
     "constitution": (1, 177, ()),
+    "civil-code-1307": (1, 1335, ()),
     "direct-tax-1366": (1, 282, ()),
     "computer-crimes-1388": (1, 56, ()),
     "customs-1390": (1, 165, ()),

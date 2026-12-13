@@ -30,6 +30,7 @@ CATALOG = [
     ("labour-1369", "labor", 1),
     ("constitution", "constitution", 1),
     ("computer-crimes-1388", "penal", 1),
+    ("civil-code-1307", "civil", 1),
 ]
 
 books = []
