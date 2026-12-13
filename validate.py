@@ -27,6 +27,10 @@ EXPECT = {
     "commercial-companies-1347": (1, 300, ()),
     "labour-1369": (1, 203, ()),
     "constitution": (1, 177, ()),
+    "computer-crimes-1388": (1, 56, ()),
+    "customs-1390": (1, 165, ()),
+    "municipal-income-1401": (1, 17, ()),
+    "production-finance-1402": (1, 46, ()),
 }
 
 CATEGORIES = {"banking", "finance", "tax", "duties", "fintech", "commerce", "civil", "labor", "constitution",

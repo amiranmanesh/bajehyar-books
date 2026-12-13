@@ -13,6 +13,7 @@ ARTICLE = re.compile(
     r"^(?:ماده|ماد)[\s‌]*\(?([0-9۰-۹]+)\)?[\s‌]*(مکرر(?:\s*[0-9۰-۹]+)?)?[\s‌]*[-ـ–—:]+\s*(.*)$")
 CLOSING = re.compile(r"(قانون فوق مشتمل|قانون فوق که مشتمل|لایحه[\s‌]*قانونی فوق مشتمل|علیهذا \(قانون تجارت\)"
                      r"|^محمدرضا عارف|^معاون اول رئیس|^چون به موجب قانون 30 فروردین)")
+LIST_ITEM = re.compile(r"^(?:[آ-ی]|اول|دوم|سوم|چهارم|پنجم|ششم)\s*[ـ\-–)]")
 LEVELS = ("کتاب", "قسمت", "باب", "بخش", "فصل", "مبحث", "گفتار", "فقره")
 
 
@@ -21,7 +22,7 @@ def is_subtitle(body):
     if len(body) < 2:
         return False
     line, before = body[-1], body[-2]
-    if len(line) >= 80 or line.endswith((".", "؛", ":", "،")):
+    if len(line) >= 80 or line.endswith((".", "؛", ":", "،")) or LIST_ITEM.match(line):
         return False
     if not MARKER.match(line):
         return True
@@ -71,14 +72,14 @@ def articles(paras, absent=(), levels=LEVELS):
     return [section(a["label"], "\n".join(a["body"]), a["heading"]) for a in out]
 
 
-def book(book_id, title, source, status, as_of, note, sections):
-    write_book({"id": book_id, "title": title, "source": source, "asOf": f"{as_of}. دریافت متن: {FETCHED}",
+def book(book_id, title, source, status, as_of, note, sections, fetched=FETCHED):
+    write_book({"id": book_id, "title": title, "source": source, "asOf": f"{as_of}. دریافت متن: {fetched}",
                 "status": status, "note": note}, sections)
 
 
-def majlis(book_id, law_id, page, title, as_of, note, wrapped=False, levels=LEVELS):
+def majlis(book_id, law_id, page, title, as_of, note, wrapped=False, levels=LEVELS, fetched=FETCHED):
     book(book_id, title, f"https://rc.majlis.ir/fa/law/show/{law_id}", "original", as_of, note,
-         articles(paragraphs(majlis_lines(page), wrapped), levels=levels))
+         articles(paragraphs(majlis_lines(page), wrapped), levels=levels), fetched)
 
 
 def fiu(book_id, name, page_id, title, as_of, note, absent=()):
@@ -149,6 +150,32 @@ majlis(
     "مصوب مجمع تشخیص مصلحت نظام ۱۳۶۹/۸/۲۹",
     "متن اولیهٔ ۱۳۶۹ (دریافت ۱۴۰۵/۹/۲۱)؛ اصلاحیه‌های بعدی (از جمله تبصره‌های تازهٔ مادهٔ ۷ در ۱۳۹۴) و جرایم نقدی روز در آن نیست.",
     wrapped="hard",
+)
+
+majlis(
+    "computer-crimes-1388", 135717, "135717.print.html", "قانون جرائم رایانه‌ای",
+    "قانون مصوب ۱۳۸۸/۳/۵",
+    "متن زمان تصویب (دریافت ۱۴۰۵/۹/۲۲)؛ مبالغ جزای نقدی طبق مادهٔ ۵۳ دوره‌ای تعدیل می‌شود و مبالغ روز و اصلاحات بعدی در آن نیست.",
+    fetched="۱۴۰۵/۹/۲۲",
+)
+majlis(
+    "customs-1390", 801835, "801835.print.html", "قانون امور گمرکی",
+    "قانون مصوب ۱۳۹۰/۸/۲۲",
+    "متن زمان تصویب (دریافت ۱۴۰۵/۹/۲۲)؛ اثر قوانین بعدی (از جمله بودجه‌های سالانه و قانون مبارزه با قاچاق) اعمال نشده و نرخ‌ها و مبالغ ممکن است تغییر کرده باشد.",
+    fetched="۱۴۰۵/۹/۲۲",
+)
+majlis(
+    "municipal-income-1401", 1748781, "1748781.print.html",
+    "قانون درآمد پایدار و هزینه شهرداری‌ها و دهیاری‌ها",
+    "قانون مصوب ۱۴۰۱/۴/۱",
+    "متن زمان تصویب (دریافت ۱۴۰۵/۹/۲۲)؛ اصلاحات، تفسیرها یا احکام بودجهٔ بعدی بررسی و ادغام نشده است.",
+    fetched="۱۴۰۵/۹/۲۲",
+)
+majlis(
+    "production-finance-1402", 1804509, "1804509.print.html", "قانون تأمین مالی تولید و زیرساخت‌ها",
+    "قانون مصوب ۱۴۰۲/۱۲/۲۲",
+    "متن زمان تصویب (دریافت ۱۴۰۵/۹/۲۲)؛ اصلاحات یا تفسیرهای بعدی بررسی و ادغام نشده است.",
+    fetched="۱۴۰۵/۹/۲۲",
 )
 
 arts, headings = constitution_sources.majlis()

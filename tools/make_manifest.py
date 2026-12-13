@@ -16,6 +16,9 @@ CATALOG = [
     ("moadian-tashil-1402", "tax", 1),
     ("speculation-tax-1404", "tax", 1),
     ("budget-requirements-1404", "finance", 1),
+    ("production-finance-1402", "finance", 1),
+    ("municipal-income-1401", "duties", 1),
+    ("customs-1390", "duties", 1),
     ("securities-market-1384", "finance", 1),
     ("aml-cft-bylaw", "finance", 1),
     ("tfs-bylaw", "finance", 1),
@@ -25,6 +28,7 @@ CATALOG = [
     ("commercial-companies-1347", "commerce", 1),
     ("labour-1369", "labor", 1),
     ("constitution", "constitution", 1),
+    ("computer-crimes-1388", "penal", 1),
 ]
 
 books = []
