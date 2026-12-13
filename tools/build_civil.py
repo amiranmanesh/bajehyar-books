@@ -324,15 +324,14 @@ def build():
                 if key in USE_SECOND or (differs and not origin.startswith("قانون") and key not in KEEP_OFFICIAL):
                     text = ref["text"]
                     report["second_preferred"].append((label, score, origin))
-                    warn = ("توجه: متن زیر از نسخهٔ غیررسمی (پژوهشکدهٔ شهر دانش) است، چون متن صفحهٔ مرکز "
-                            f"پژوهش‌ها در این ماده تفاوت دارد و نشانهٔ غلط تایپی دارد. {describe(pairs)}")
+                    warn = "توجه: متن از نسخهٔ غیررسمی. " + describe(pairs).replace("منبع رسمی / نسخهٔ دوم:", "مجلس / این متن:")
                 elif score < 0.97 or serious:
                     report["differs"].append((label, score, origin))
                     warn = (f"هشدار: دو منبع در این ماده فرق دارند و ممکن است معنا عوض شود؛ متن زیر از منبع رسمی است. "
                             f"{describe(pairs)}")
                 elif pairs and not trivial(body, ref["text"]):
                     report["minor"].append((label, score, origin))
-                    warn = f"توجه: متن زیر از منبع رسمی است. {describe(pairs)}"
+                    warn = "توجه: " + describe(pairs).replace("منبع رسمی / نسخهٔ دوم:", "مجلس / نسخهٔ دیگر:")
                 else:
                     report["spelling"].append((label, score, origin))
                 stuck = [] if text == ref["text"] else [w for w in words(text) if run_together(w, vocabulary)]
