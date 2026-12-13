@@ -11,6 +11,7 @@ CATALOG = [
     ("cheque-law", "banking", 2),
     ("central-bank-1402", "banking", 1),
     ("usury-free-banking-1362", "banking", 1),
+    ("direct-tax-1366", "tax", 1),
     ("vat-1400", "tax", 1),
     ("moadian-1398", "tax", 1),
     ("moadian-tashil-1402", "tax", 1),
