@@ -137,6 +137,20 @@ def run_together(word, vocabulary):
 
 # ---- second source -------------------------------------------------------------------------------------------------
 
+# Reviewed by hand: the Majlis page is right in these articles, the second copy has the typo.
+KEEP_OFFICIAL = {(1196, False), (1314, False)}
+# Reviewed by hand: the second copy is right although the Majlis wording comes from an amending act.
+USE_SECOND = {(26, False), (163, False), (1043, False), (1219, False), (1223, False), (1236, False)}
+# Sub-headings of the second copy that would otherwise stick to the end of the article before them.
+TRAILING_HEADING = re.compile(r"\n(?:اول|دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم|فصل|مبحث|باب)\b[^\n]{0,60}$")
+# Reviewed by hand: typos in the second copy.
+SECOND_FIXES = {
+    (190, False): [("جهه", "جهت")],
+    (401, False): [("خیار شرط مدت نشده", "خیار شرط مدت معین نشده")],
+    (1166, False): [("اَبَوبن", "اَبَوین")],
+}
+
+
 def second_source():
     page = (RAW / "compare" / "sdil_civil.html").read_text(encoding="utf-8", errors="replace")
     lines = [x for x in (norm(line) for line in html_to_text(page).split("\n")) if x]
@@ -166,7 +180,10 @@ def second_source():
         if current:
             out[current]["lines"].append(line)
     for item in out.values():
-        item["text"] = "\n".join(t for t in (clean(x) for x in item.pop("lines")) if t)
+        item["text"] = TRAILING_HEADING.sub("", "\n".join(t for t in (clean(x) for x in item.pop("lines")) if t))
+    for key, fixes in SECOND_FIXES.items():
+        for old, new in fixes:
+            out[key]["text"] = out[key]["text"].replace(old, new)
     return out
 
 
@@ -303,7 +320,13 @@ def build():
             else:
                 text = respace(body, ref["text"])
                 pairs, serious = differing_words(text, ref["text"])
-                if score < 0.97 or serious:
+                differs = score < 0.97 or serious or (pairs and not trivial(body, ref["text"]))
+                if key in USE_SECOND or (differs and not origin.startswith("قانون") and key not in KEEP_OFFICIAL):
+                    text = ref["text"]
+                    report["second_preferred"].append((label, score, origin))
+                    warn = ("توجه: متن زیر از نسخهٔ غیررسمی (پژوهشکدهٔ شهر دانش) است، چون متن صفحهٔ مرکز "
+                            f"پژوهش‌ها در این ماده تفاوت دارد و نشانهٔ غلط تایپی دارد. {describe(pairs)}")
+                elif score < 0.97 or serious:
                     report["differs"].append((label, score, origin))
                     warn = (f"هشدار: دو منبع در این ماده فرق دارند و ممکن است معنا عوض شود؛ متن زیر از منبع رسمی است. "
                             f"{describe(pairs)}")
@@ -312,7 +335,7 @@ def build():
                     warn = f"توجه: متن زیر از منبع رسمی است. {describe(pairs)}"
                 else:
                     report["spelling"].append((label, score, origin))
-                stuck = [w for w in words(text) if run_together(w, vocabulary)]
+                stuck = [] if text == ref["text"] else [w for w in words(text) if run_together(w, vocabulary)]
                 if stuck:
                     hint = f"توجه: در متن منبع رسمی، «{'» و «'.join(stuck[:3])}» به هم چسبیده به نظر می‌رسد."
                     warn = f"{warn} {hint}" if warn else hint
@@ -328,9 +351,9 @@ def build():
     total = len(sections)
     note = (
         f"ناقص: تلفیق ماشینی متن مرکز پژوهش‌های مجلس و قوانین اصلاحی (دریافت {FETCHED})، نه نسخهٔ رسمی تلفیقی. "
-        f"{fa(len(report['unofficial']))} ماده از نسخهٔ غیررسمی آمده و {fa(len(report['differs']) + len(report['minor']))} "
-        "ماده در دو منبع تفاوت دارد؛ همه در سرعنوان علامت خورده‌اند. نظرهای شورای نگهبان و اصلاحات پس از ۱۳۸۹ ممکن است "
-        "در متن نیامده باشد."
+        f"متن {fa(len(report['unofficial']) + len(report['second_preferred']))} ماده از نسخهٔ غیررسمی "
+        f"پژوهشکدهٔ شهر دانش آمده و {fa(len(report['differs']) + len(report['minor']))} مادهٔ دیگر هم در دو منبع "
+        "تفاوت دارد؛ همه در سرعنوان علامت خورده‌اند. اصلاحات پس از ۱۳۸۹ ممکن است در متن نیامده باشد."
     )
     write_book(
         {
@@ -351,7 +374,7 @@ def write_report(report, total):
     lines = [
         "# قانون مدنی: چگونه ساخته شده و چه چیزهایی محل تردید است", "",
         f"- متن: مرکز پژوهش‌های مجلس ({MAIN_URL}) و قوانین اصلاحی آن.",
-        f"- نسخهٔ دوم (غیررسمی، فقط برای انتخاب عبارت جاری، فاصله‌گذاری و کنترل): {SECOND_URL}",
+        f"- نسخهٔ دوم (غیررسمی؛ برای کنترل، و متن اصلی در موادی که صفحهٔ مجلس ناقص یا غلط‌دار است): {SECOND_URL}",
         "- در موادی که حروف متن رسمی و نسخهٔ دوم یکی است، فاصله‌گذاری و نشانه‌گذاری نسخهٔ دوم به کار رفته است.",
         "", "## قوانین اصلاحی به‌کاررفته", "",
     ]
@@ -363,13 +386,16 @@ def write_report(report, total):
         f"- تفاوت در چند حرف یا واژه (توجه در سرعنوان؛ متن رسمی): {fa(len(report['minor']))}",
         f"- تفاوت بیشتر (هشدار؛ متن رسمی): {fa(len(report['differs']))}",
         f"- متن رسمی ناقص یا مخدوش (متن از نسخهٔ غیررسمی): {fa(len(report['unofficial']))}",
+        f"- متن صفحهٔ مجلس متفاوت و دارای نشانهٔ غلط تایپی (متن از نسخهٔ غیررسمی): {fa(len(report['second_preferred']))}",
         f"- حذف‌شده: {'، '.join(report['repealed']) or '—'}",
         f"- منسوخ طبق نسخهٔ دوم بدون متن رسمی نسخ (با هشدار): {'، '.join(report['second_says_repealed']) or '—'}",
         f"- احتمال واژه‌های چسبیده: {'، '.join(report['glued']) or '—'}",
         "", "## مواد دارای هشدار تفاوت", "", "| ماده | شباهت | متن برگرفته از |", "|---|---|---|",
     ]
     lines += [f"| {a} | {s:.2f} | {o} |" for a, s, o in report["differs"]]
-    lines += ["", "## مواد برگرفته از نسخهٔ غیررسمی", "", "| ماده | شباهت متن رسمی |", "|---|---|"]
+    lines += ["", "## مواد متفاوتی که متن نسخهٔ غیررسمی در آن‌ها به کار رفت", "", "| ماده | شباهت متن مجلس |", "|---|---|"]
+    lines += [f"| {a} | {s:.3f} |" for a, s, o in report["second_preferred"]]
+    lines += ["", "## مواد برگرفته از نسخهٔ غیررسمی (متن مجلس ناقص)", "", "| ماده | شباهت متن رسمی |", "|---|---|"]
     lines += [f"| {a} | {s:.2f} |" for a, s, o in report["unofficial"]]
     lines += ["", "## تفاوت‌های جزئی", "", "| ماده | شباهت | متن برگرفته از |", "|---|---|---|"]
     lines += [f"| {a} | {s:.3f} | {o} |" for a, s, o in report["minor"]]
