@@ -8,7 +8,7 @@ UPDATED = "1405-09-22"
 
 # (id, category, version) in display order
 CATALOG = [
-    ("cheque-law", "banking", 1),
+    ("cheque-law", "banking", 2),
     ("central-bank-1402", "banking", 1),
     ("usury-free-banking-1362", "banking", 1),
     ("vat-1400", "tax", 1),

@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 
 # id: (first article, last article, article numbers that are legitimately absent)
 EXPECT = {
-    "cheque-law": (1, 24, ()),
+    "cheque-law": (1, 25, ()),
     "vat-1400": (1, 57, ()),
     "moadian-1398": (1, 29, ()),
     "moadian-tashil-1402": (1, 10, ()),
